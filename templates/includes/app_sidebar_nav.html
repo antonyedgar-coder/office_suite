@@ -2,20 +2,20 @@
 {% with url_name=request.resolver_match.url_name|default:"" nav_prefix=nav_id_prefix|default:"main" %}
   {% if user.is_superuser or perms.masters.view_client or perms.masters.approve_client or perms.masters.view_clientportalcredential or perms.masters.view_directormapping or perms.masters.add_masterrequest %}
     <div
-      class="nav-accordion-item{% if url_name in 'client_list client_create client_detail client_edit client_delete client_import client_pending_list client_approve client_reject portal_password_list portal_password_create portal_password_edit portal_password_delete portal_password_bulk_import portal_password_bulk_import_template director_list director_create director_edit director_delete director_mapping_bulk_import director_mapping_bulk_import_template master_request_list master_request_create master_request_detail master_request_notification_list master_request_notification_mark_read client_document_upload client_document_download' %} is-open{% endif %}"
+      class="nav-accordion-item{% if url_name in 'masters_home client_list client_create client_detail client_edit client_delete client_import client_pending_list client_approve client_reject portal_password_list portal_password_create portal_password_edit portal_password_delete portal_password_bulk_import portal_password_bulk_import_template director_list director_create director_edit director_delete director_mapping_bulk_import director_mapping_bulk_import_template master_request_list master_request_create master_request_detail master_request_notification_list master_request_notification_mark_read client_document_upload client_document_download' %} is-open{% endif %}"
       data-nav-section="masters"
     >
-      <button
-        type="button"
+      <a
         class="nav-accordion-toggle"
-        aria-expanded="{% if url_name in 'client_list client_create client_detail client_edit client_delete client_import client_pending_list client_approve client_reject portal_password_list portal_password_create portal_password_edit portal_password_delete portal_password_bulk_import portal_password_bulk_import_template director_list director_create director_edit director_delete director_mapping_bulk_import director_mapping_bulk_import_template master_request_list master_request_create master_request_detail master_request_notification_list master_request_notification_mark_read client_document_upload client_document_download' %}true{% else %}false{% endif %}"
+        href="{% url 'masters_home' %}"
+        aria-expanded="{% if url_name in 'masters_home client_list client_create client_detail client_edit client_delete client_import client_pending_list client_approve client_reject portal_password_list portal_password_create portal_password_edit portal_password_delete portal_password_bulk_import portal_password_bulk_import_template director_list director_create director_edit director_delete director_mapping_bulk_import director_mapping_bulk_import_template master_request_list master_request_create master_request_detail master_request_notification_list master_request_notification_mark_read client_document_upload client_document_download' %}true{% else %}false{% endif %}"
         aria-controls="nav-panel-{{ nav_prefix }}-masters"
       >
         <i class="bi bi-database nav-link-icon" aria-hidden="true"></i>
         <span>Masters</span>
         <i class="bi bi-chevron-down nav-chevron ms-auto" aria-hidden="true"></i>
-      </button>
-      <div id="nav-panel-{{ nav_prefix }}-masters" class="nav-accordion-panel"{% if url_name not in 'client_list client_create client_detail client_edit client_delete client_import client_pending_list client_approve client_reject portal_password_list portal_password_create portal_password_edit portal_password_delete portal_password_bulk_import portal_password_bulk_import_template director_list director_create director_edit director_delete director_mapping_bulk_import director_mapping_bulk_import_template master_request_list master_request_create master_request_detail master_request_notification_list master_request_notification_mark_read client_document_upload client_document_download' %} hidden{% endif %}>
+      </a>
+      <div id="nav-panel-{{ nav_prefix }}-masters" class="nav-accordion-panel"{% if url_name not in 'masters_home client_list client_create client_detail client_edit client_delete client_import client_pending_list client_approve client_reject portal_password_list portal_password_create portal_password_edit portal_password_delete portal_password_bulk_import portal_password_bulk_import_template director_list director_create director_edit director_delete director_mapping_bulk_import director_mapping_bulk_import_template master_request_list master_request_create master_request_detail master_request_notification_list master_request_notification_mark_read client_document_upload client_document_download' %} hidden{% endif %}>
         {% if show_master_requests_nav %}
           <a class="nav-link {% if url_name in 'master_request_list master_request_create master_request_detail master_request_notification_list master_request_notification_mark_read' %}active{% endif %}" href="{% url 'master_request_list' %}">
             <i class="bi bi-send nav-link-icon" aria-hidden="true"></i><span>Master requests</span>
@@ -46,20 +46,20 @@
 
   {% if user.is_superuser or perms.masters.view_clientdsc or perms.masters.view_dscinout %}
     <div
-      class="nav-accordion-item{% if url_name in 'dsc_list dsc_create dsc_edit dsc_delete dsc_inout_list dsc_inout_edit dsc_notification_list dsc_notification_mark_read dsc_bulk_import dsc_bulk_import_template' %} is-open{% endif %}"
+      class="nav-accordion-item{% if url_name in 'dsc_home dsc_list dsc_create dsc_edit dsc_delete dsc_inout_list dsc_inout_edit dsc_notification_list dsc_notification_mark_read dsc_bulk_import dsc_bulk_import_template' %} is-open{% endif %}"
       data-nav-section="dsc"
     >
-      <button
-        type="button"
+      <a
         class="nav-accordion-toggle"
-        aria-expanded="{% if url_name in 'dsc_list dsc_create dsc_edit dsc_delete dsc_inout_list dsc_inout_edit dsc_notification_list dsc_notification_mark_read dsc_bulk_import dsc_bulk_import_template' %}true{% else %}false{% endif %}"
+        href="{% url 'dsc_home' %}"
+        aria-expanded="{% if url_name in 'dsc_home dsc_list dsc_create dsc_edit dsc_delete dsc_inout_list dsc_inout_edit dsc_notification_list dsc_notification_mark_read dsc_bulk_import dsc_bulk_import_template' %}true{% else %}false{% endif %}"
         aria-controls="nav-panel-{{ nav_prefix }}-dsc"
       >
         <i class="bi bi-file-earmark-lock nav-link-icon" aria-hidden="true"></i>
         <span>DSC Management</span>
         <i class="bi bi-chevron-down nav-chevron ms-auto" aria-hidden="true"></i>
-      </button>
-      <div id="nav-panel-{{ nav_prefix }}-dsc" class="nav-accordion-panel"{% if url_name not in 'dsc_list dsc_create dsc_edit dsc_delete dsc_inout_list dsc_inout_edit dsc_notification_list dsc_notification_mark_read dsc_bulk_import dsc_bulk_import_template' %} hidden{% endif %}>
+      </a>
+      <div id="nav-panel-{{ nav_prefix }}-dsc" class="nav-accordion-panel"{% if url_name not in 'dsc_home dsc_list dsc_create dsc_edit dsc_delete dsc_inout_list dsc_inout_edit dsc_notification_list dsc_notification_mark_read dsc_bulk_import dsc_bulk_import_template' %} hidden{% endif %}>
         {% if user.is_superuser or perms.masters.view_clientdsc %}
           <a class="nav-link {% if url_name in 'dsc_list dsc_create dsc_edit dsc_delete dsc_bulk_import dsc_bulk_import_template' %}active{% endif %}" href="{% url 'dsc_list' %}"><i class="bi bi-plus-circle nav-link-icon" aria-hidden="true"></i><span>New DSC</span></a>
         {% endif %}
@@ -78,20 +78,20 @@
 
   {% if user.is_superuser or perms.mis.view_feesdetail or perms.mis.view_tenderdetail or perms.mis.view_receipt or perms.mis.view_expensedetail %}
     <div
-      class="nav-accordion-item{% if url_name in 'mis_fees_list mis_fees_create mis_fees_edit mis_fees_delete mis_tender_list mis_tender_create mis_tender_edit mis_tender_delete mis_receipt_list mis_receipt_create mis_receipt_edit mis_receipt_delete mis_expense_list mis_expense_create mis_expense_edit mis_expense_delete mis_bulk_import' %} is-open{% endif %}"
+      class="nav-accordion-item{% if url_name in 'mis_home mis_fees_list mis_fees_create mis_fees_edit mis_fees_delete mis_tender_list mis_tender_create mis_tender_edit mis_tender_delete mis_receipt_list mis_receipt_create mis_receipt_edit mis_receipt_delete mis_expense_list mis_expense_create mis_expense_edit mis_expense_delete mis_bulk_import' %} is-open{% endif %}"
       data-nav-section="mis"
     >
-      <button
-        type="button"
+      <a
         class="nav-accordion-toggle"
-        aria-expanded="{% if url_name in 'mis_fees_list mis_fees_create mis_fees_edit mis_fees_delete mis_tender_list mis_tender_create mis_tender_edit mis_tender_delete mis_receipt_list mis_receipt_create mis_receipt_edit mis_receipt_delete mis_expense_list mis_expense_create mis_expense_edit mis_expense_delete mis_bulk_import' %}true{% else %}false{% endif %}"
+        href="{% url 'mis_home' %}"
+        aria-expanded="{% if url_name in 'mis_home mis_fees_list mis_fees_create mis_fees_edit mis_fees_delete mis_tender_list mis_tender_create mis_tender_edit mis_tender_delete mis_receipt_list mis_receipt_create mis_receipt_edit mis_receipt_delete mis_expense_list mis_expense_create mis_expense_edit mis_expense_delete mis_bulk_import' %}true{% else %}false{% endif %}"
         aria-controls="nav-panel-{{ nav_prefix }}-mis"
       >
         <i class="bi bi-journal-text nav-link-icon" aria-hidden="true"></i>
         <span>MIS</span>
         <i class="bi bi-chevron-down nav-chevron ms-auto" aria-hidden="true"></i>
-      </button>
-      <div id="nav-panel-{{ nav_prefix }}-mis" class="nav-accordion-panel"{% if url_name not in 'mis_fees_list mis_fees_create mis_fees_edit mis_fees_delete mis_tender_list mis_tender_create mis_tender_edit mis_tender_delete mis_receipt_list mis_receipt_create mis_receipt_edit mis_receipt_delete mis_expense_list mis_expense_create mis_expense_edit mis_expense_delete mis_bulk_import' %} hidden{% endif %}>
+      </a>
+      <div id="nav-panel-{{ nav_prefix }}-mis" class="nav-accordion-panel"{% if url_name not in 'mis_home mis_fees_list mis_fees_create mis_fees_edit mis_fees_delete mis_tender_list mis_tender_create mis_tender_edit mis_tender_delete mis_receipt_list mis_receipt_create mis_receipt_edit mis_receipt_delete mis_expense_list mis_expense_create mis_expense_edit mis_expense_delete mis_bulk_import' %} hidden{% endif %}>
         {% if user.is_superuser or perms.mis.view_feesdetail %}
           <a class="nav-link {% if url_name in 'mis_fees_list mis_fees_create mis_fees_edit mis_fees_delete' %}active{% endif %}" href="{% url 'mis_fees_list' %}"><i class="bi bi-currency-rupee nav-link-icon" aria-hidden="true"></i><span>Fees Details</span></a>
         {% endif %}
@@ -116,16 +116,16 @@
       class="nav-accordion-item{% if url_name in 'reports_client_master reports_mis reports_mis_period reports_mis_client_wise reports_mis_type_wise reports_director_mapping reports_director_mapping_csv reports_dir3kyc reports_dir3kyc_csv reports_portal_password reports_portal_password_csv reports_dsc reports_dsc_csv reports_index' %} is-open{% endif %}"
       data-nav-section="reports"
     >
-      <button
-        type="button"
+      <a
         class="nav-accordion-toggle"
+        href="{% url 'reports_index' %}"
         aria-expanded="{% if url_name in 'reports_client_master reports_mis reports_mis_period reports_mis_client_wise reports_mis_type_wise reports_director_mapping reports_director_mapping_csv reports_dir3kyc reports_dir3kyc_csv reports_portal_password reports_portal_password_csv reports_dsc reports_dsc_csv reports_index' %}true{% else %}false{% endif %}"
         aria-controls="nav-panel-{{ nav_prefix }}-reports"
       >
         <i class="bi bi-bar-chart nav-link-icon" aria-hidden="true"></i>
         <span>Reports</span>
         <i class="bi bi-chevron-down nav-chevron ms-auto" aria-hidden="true"></i>
-      </button>
+      </a>
       <div id="nav-panel-{{ nav_prefix }}-reports" class="nav-accordion-panel"{% if url_name not in 'reports_client_master reports_mis reports_mis_period reports_mis_client_wise reports_mis_type_wise reports_director_mapping reports_director_mapping_csv reports_dir3kyc reports_dir3kyc_csv reports_portal_password reports_portal_password_csv reports_dsc reports_dsc_csv reports_index' %} hidden{% endif %}>
         {% if user.is_superuser or perms.reports.view_client_master_report or perms.reports.export_client_master_report %}
           <a class="nav-link {% if url_name == 'reports_client_master' %}active{% endif %}" href="{% url 'reports_client_master' %}"><i class="bi bi-file-earmark-text nav-link-icon" aria-hidden="true"></i><span>Client Master Report</span></a>

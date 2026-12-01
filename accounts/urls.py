@@ -3,6 +3,7 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
+    path("", views.accounts_home, name="accounts_home"),
     path("groups/", views.group_list, name="accounts_group_list"),
     path("groups/new/", views.group_create, name="accounts_group_create"),
     path("groups/bulk-upload/", views.group_bulk_import, name="accounts_group_bulk_import"),

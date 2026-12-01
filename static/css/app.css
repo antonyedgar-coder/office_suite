@@ -282,11 +282,22 @@ body {
   cursor: pointer;
 }
 
+a.nav-accordion-toggle,
+a.nav-accordion-toggle:hover,
+a.nav-accordion-toggle:focus,
+a.nav-accordion-toggle:active {
+  color: #334155;
+  text-decoration: none;
+  border-bottom: 0;
+}
+
 .nav-accordion-toggle:hover {
   background: #e8eef5;
 }
 
-.nav-accordion-item.is-open > .nav-accordion-toggle {
+.nav-accordion-item.is-open > .nav-accordion-toggle,
+.nav-accordion-item.is-open > a.nav-accordion-toggle:hover,
+.nav-accordion-item.is-open > a.nav-accordion-toggle:focus {
   background: #e0f2fe;
   color: var(--app-primary-hover);
 }

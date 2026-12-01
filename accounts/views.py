@@ -1214,6 +1214,160 @@ def _voucher_list_layout(vtype: str) -> str:
     return "plain"
 
 
+_VOUCHER_HOME_CARDS = {
+    VOUCHER_SALES: ("Sales", "Sales invoices.", "bi-receipt", "settings-icon-blue"),
+    VOUCHER_PURCHASE: ("Purchase", "Purchase vouchers.", "bi-bag", "settings-icon-teal"),
+    VOUCHER_RECEIPT: ("Receipt", "Money received.", "bi-cash-coin", "settings-icon-green"),
+    VOUCHER_PAYMENT: ("Payment", "Money paid.", "bi-wallet2", "settings-icon-orange"),
+    VOUCHER_CONTRA: ("Contra", "Transfers between cash and bank.", "bi-arrow-left-right", "settings-icon-purple"),
+    VOUCHER_JOURNAL: ("Journal", "Journal entries.", "bi-journal-text", "settings-icon-indigo"),
+    VOUCHER_CREDIT_NOTE: ("Credit note", "Credit notes.", "bi-file-minus", "settings-icon-pink"),
+    VOUCHER_DEBIT_NOTE: ("Debit note", "Debit notes.", "bi-file-plus", "settings-icon-amber"),
+}
+
+
+def accounts_home_sections(user):
+    from core.settings_hub import SettingsCard, SettingsSection
+
+    sections = []
+    voucher_cards = []
+    for key, _label in visible_voucher_tabs(user):
+        title, description, icon, icon_bg = _VOUCHER_HOME_CARDS[key]
+        voucher_cards.append(
+            SettingsCard(
+                title=title,
+                description=description,
+                url_name="accounts_voucher_list",
+                icon=icon,
+                icon_bg=icon_bg,
+                url_query=f"type={key}",
+            )
+        )
+    if user.is_superuser or user.has_perm("accounts.add_sales_voucher"):
+        voucher_cards.append(
+            SettingsCard(
+                title="Bill not raised",
+                description="Raise fees and reimbursed expenses that are not on an invoice yet.",
+                url_name="accounts_unbilled_tasks",
+                icon="bi-check2-square",
+                icon_bg="settings-icon-green",
+            )
+        )
+    if voucher_cards:
+        sections.append(SettingsSection("Vouchers", tuple(voucher_cards)))
+
+    if user.is_superuser or user.has_perm("accounts.view_accounts_reports"):
+        sections.append(
+            SettingsSection(
+                "Statements",
+                (
+                    SettingsCard(
+                        title="Trial Balance",
+                        description="Balances of every ledger for a period.",
+                        url_name="accounts_trial_balance",
+                        icon="bi-table",
+                        icon_bg="settings-icon-blue",
+                    ),
+                    SettingsCard(
+                        title="Profit and Loss",
+                        description="Income and expenses for a period.",
+                        url_name="accounts_profit_loss",
+                        icon="bi-graph-up",
+                        icon_bg="settings-icon-teal",
+                    ),
+                    SettingsCard(
+                        title="Balance Sheet",
+                        description="Assets, liabilities, and capital.",
+                        url_name="accounts_balance_sheet",
+                        icon="bi-bank",
+                        icon_bg="settings-icon-indigo",
+                    ),
+                    SettingsCard(
+                        title="Ledger",
+                        description="Entries for one account, or every ledger.",
+                        url_name="accounts_ledger",
+                        icon="bi-list-ul",
+                        icon_bg="settings-icon-purple",
+                    ),
+                ),
+            )
+        )
+        sections.append(
+            SettingsSection(
+                "Reports",
+                (
+                    SettingsCard(
+                        title="Sales register",
+                        description="Sales invoices for the dates you choose.",
+                        url_name="accounts_register",
+                        icon="bi-journal-richtext",
+                        icon_bg="settings-icon-blue",
+                        url_query="type=sales",
+                    ),
+                    SettingsCard(
+                        title="GST sales",
+                        description="GST sales split into B2B and B2C.",
+                        url_name="accounts_sales_gst",
+                        icon="bi-percent",
+                        icon_bg="settings-icon-orange",
+                    ),
+                    SettingsCard(
+                        title="Purchase register",
+                        description="Purchase vouchers for the dates you choose.",
+                        url_name="accounts_register",
+                        icon="bi-journal-richtext",
+                        icon_bg="settings-icon-teal",
+                        url_query="type=purchase",
+                    ),
+                    SettingsCard(
+                        title="Journal Register",
+                        description="Journal vouchers for the dates you choose.",
+                        url_name="accounts_register",
+                        icon="bi-journal-text",
+                        icon_bg="settings-icon-indigo",
+                        url_query="type=journal",
+                    ),
+                    SettingsCard(
+                        title="CN Register",
+                        description="Credit notes for the dates you choose.",
+                        url_name="accounts_register",
+                        icon="bi-file-minus",
+                        icon_bg="settings-icon-pink",
+                        url_query="type=credit_note",
+                    ),
+                    SettingsCard(
+                        title="DN Register",
+                        description="Debit notes for the dates you choose.",
+                        url_name="accounts_register",
+                        icon="bi-file-plus",
+                        icon_bg="settings-icon-amber",
+                        url_query="type=debit_note",
+                    ),
+                    SettingsCard(
+                        title="Bill wise outstanding",
+                        description="Unpaid bills for each customer.",
+                        url_name="accounts_billwise_outstanding",
+                        icon="bi-receipt-cutoff",
+                        icon_bg="settings-icon-green",
+                    ),
+                ),
+            )
+        )
+    return sections
+
+
+@login_required
+def accounts_home(request):
+    from core.section_hub import render_section_hub
+
+    return render_section_hub(
+        request,
+        title="Accounts",
+        intro="Open vouchers, statements, and reports. Each card opens the same screen as before.",
+        sections=accounts_home_sections(request.user),
+    )
+
+
 @login_required
 def voucher_list(request):
     requested = (request.GET.get("type") or "").strip()

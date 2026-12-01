@@ -5,6 +5,7 @@ from core.feature_flags import documents_module_enabled
 from . import views
 
 urlpatterns = [
+    path("home/", views.tasks_home, name="tasks_home"),
     path(
         "internal/create-recurring-tasks/",
         views.task_cron_create_recurring,

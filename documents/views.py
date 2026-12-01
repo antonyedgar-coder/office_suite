@@ -917,3 +917,18 @@ def client_document_rename(request, pk: int):
         return _document_action_redirect(request)
     messages.success(request, f"File renamed to: {doc.generated_filename}")
     return _document_action_redirect(request)
+
+
+@login_required
+def documents_home(request):
+    from core.feature_flags import documents_module_enabled
+    from core.section_hub import documents_sections, render_section_hub
+
+    if not documents_module_enabled():
+        raise Http404
+    return render_section_hub(
+        request,
+        title="Documents",
+        intro="Create folders, upload files, and open saved documents. Each card opens the same screen as before.",
+        sections=documents_sections(request.user),
+    )

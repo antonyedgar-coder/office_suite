@@ -1,23 +1,23 @@
 {% if enable_documents_module and user.is_authenticated %}
   {% if user.is_superuser or perms.documents.view_clientdocument %}
     <div
-      class="nav-accordion-item{% if url_name in 'client_folder_create client_document_upload_pick client_document_upload document_file_list client_document_download' %} is-open{% endif %}"
+      class="nav-accordion-item{% if url_name in 'documents_home client_folder_create client_document_upload_pick client_document_upload document_file_list client_document_download' %} is-open{% endif %}"
       data-nav-section="documents"
     >
-      <button
-        type="button"
+      <a
         class="nav-accordion-toggle"
-        aria-expanded="{% if url_name in 'client_folder_create client_document_upload_pick client_document_upload document_file_list client_document_download' %}true{% else %}false{% endif %}"
+        href="{% url 'documents_home' %}"
+        aria-expanded="{% if url_name in 'documents_home client_folder_create client_document_upload_pick client_document_upload document_file_list client_document_download' %}true{% else %}false{% endif %}"
         aria-controls="nav-panel-{{ nav_prefix }}-documents"
       >
         <i class="bi bi-folder2-open nav-link-icon" aria-hidden="true"></i>
         <span>Documents</span>
         <i class="bi bi-chevron-down nav-chevron ms-auto" aria-hidden="true"></i>
-      </button>
+      </a>
       <div
         id="nav-panel-{{ nav_prefix }}-documents"
         class="nav-accordion-panel"
-        {% if url_name not in 'client_folder_create client_document_upload_pick client_document_upload document_file_list client_document_download' %}
+        {% if url_name not in 'documents_home client_folder_create client_document_upload_pick client_document_upload document_file_list client_document_download' %}
           hidden
         {% endif %}
       >

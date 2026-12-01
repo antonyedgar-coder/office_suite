@@ -2603,3 +2603,27 @@ def client_type_delete(request, pk: int):
         return redirect("client_type_list")
     return render(request, "masters/client_type_confirm_delete.html", {"obj": obj})
 
+
+@login_required
+def masters_home(request):
+    from core.section_hub import masters_sections, render_section_hub
+
+    return render_section_hub(
+        request,
+        title="Masters",
+        intro="Open client records, approvals, passwords, and director mapping. Each card opens the same screen as before.",
+        sections=masters_sections(request.user),
+    )
+
+
+@login_required
+def dsc_home(request):
+    from core.section_hub import dsc_sections, render_section_hub
+
+    return render_section_hub(
+        request,
+        title="DSC Management",
+        intro="Open DSC records, in-out, and expiry alerts. Each card opens the same screen as before.",
+        sections=dsc_sections(request.user),
+    )
+

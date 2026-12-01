@@ -3,6 +3,7 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
+    path("", views.documents_home, name="documents_home"),
     path("files/", views.document_file_list, name="document_file_list"),
     path(
         "settings/task-links/",

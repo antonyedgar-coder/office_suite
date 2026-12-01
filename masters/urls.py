@@ -4,6 +4,8 @@ from . import master_request_views, views
 
 
 urlpatterns = [
+    path("", views.masters_home, name="masters_home"),
+    path("dsc-home/", views.dsc_home, name="dsc_home"),
     path("master-requests/", master_request_views.master_request_list, name="master_request_list"),
     path("master-requests/new/", master_request_views.master_request_create, name="master_request_create"),
     path(

@@ -1,19 +1,19 @@
 {% if enable_accounts_module and user.is_authenticated %}
   <div
-    class="nav-accordion-item{% if url_name in 'accounts_voucher_list accounts_voucher_create accounts_voucher_detail accounts_voucher_edit accounts_voucher_print accounts_unbilled_tasks accounts_trial_balance accounts_profit_loss accounts_balance_sheet accounts_ledger accounts_register accounts_sales_gst accounts_billwise_outstanding' %} is-open{% endif %}"
+    class="nav-accordion-item{% if url_name in 'accounts_home accounts_voucher_list accounts_voucher_create accounts_voucher_detail accounts_voucher_edit accounts_voucher_print accounts_unbilled_tasks accounts_trial_balance accounts_trial_balance_group accounts_profit_loss accounts_balance_sheet accounts_ledger accounts_register accounts_sales_gst accounts_billwise_outstanding' %} is-open{% endif %}"
     data-nav-section="accounts"
   >
-    <button
-      type="button"
+    <a
       class="nav-accordion-toggle"
-      aria-expanded="{% if url_name in 'accounts_voucher_list accounts_voucher_create accounts_voucher_detail accounts_voucher_edit accounts_voucher_print accounts_unbilled_tasks accounts_trial_balance accounts_profit_loss accounts_balance_sheet accounts_ledger accounts_register accounts_sales_gst accounts_billwise_outstanding' %}true{% else %}false{% endif %}"
+      href="{% url 'accounts_home' %}"
+      aria-expanded="{% if url_name in 'accounts_home accounts_voucher_list accounts_voucher_create accounts_voucher_detail accounts_voucher_edit accounts_voucher_print accounts_unbilled_tasks accounts_trial_balance accounts_trial_balance_group accounts_profit_loss accounts_balance_sheet accounts_ledger accounts_register accounts_sales_gst accounts_billwise_outstanding' %}true{% else %}false{% endif %}"
       aria-controls="nav-panel-{{ nav_prefix }}-accounts"
     >
       <i class="bi bi-journal-text nav-link-icon" aria-hidden="true"></i>
       <span>Accounts</span>
       <i class="bi bi-chevron-down nav-chevron ms-auto" aria-hidden="true"></i>
-    </button>
-    <div id="nav-panel-{{ nav_prefix }}-accounts" class="nav-accordion-panel"{% if url_name not in 'accounts_voucher_list accounts_voucher_create accounts_voucher_detail accounts_voucher_edit accounts_voucher_print accounts_unbilled_tasks accounts_trial_balance accounts_profit_loss accounts_balance_sheet accounts_ledger accounts_register accounts_sales_gst accounts_billwise_outstanding' %} hidden{% endif %}>
+    </a>
+    <div id="nav-panel-{{ nav_prefix }}-accounts" class="nav-accordion-panel"{% if url_name not in 'accounts_home accounts_voucher_list accounts_voucher_create accounts_voucher_detail accounts_voucher_edit accounts_voucher_print accounts_unbilled_tasks accounts_trial_balance accounts_trial_balance_group accounts_profit_loss accounts_balance_sheet accounts_ledger accounts_register accounts_sales_gst accounts_billwise_outstanding' %} hidden{% endif %}>
       {% if show_accounts_voucher_nav %}
         <a class="nav-link {% if url_name in 'accounts_voucher_list accounts_voucher_create accounts_voucher_detail accounts_voucher_edit accounts_voucher_print' %}active{% endif %}" href="{% url 'accounts_voucher_list' %}"><i class="bi bi-receipt nav-link-icon" aria-hidden="true"></i><span>Vouchers</span></a>
       {% endif %}

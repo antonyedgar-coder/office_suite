@@ -4273,3 +4273,67 @@ class PaymentVoucherPermissionTests(TestCase):
         )
         self.assertIn("accounts_voucher_print", detail)
 
+
+class AccountsHomeTests(TestCase):
+    def test_accounts_home_lists_sections_as_cards(self):
+        from pathlib import Path
+
+        from django.conf import settings
+
+        from accounts.views import accounts_home_sections
+
+        User = get_user_model()
+        admin = User.objects.create_superuser(email="accounts-home@example.com", password="pass12345")
+        sections = {section.title: section for section in accounts_home_sections(admin)}
+        self.assertEqual(list(sections), ["Vouchers", "Statements", "Reports"])
+        vouchers = {card.title: card.href for card in sections["Vouchers"].cards}
+        self.assertEqual(vouchers["Sales"], reverse("accounts_voucher_list") + "?type=sales")
+        self.assertEqual(vouchers["Bill not raised"], reverse("accounts_unbilled_tasks"))
+        statements = {card.title for card in sections["Statements"].cards}
+        self.assertEqual(statements, {"Trial Balance", "Profit and Loss", "Balance Sheet", "Ledger"})
+        reports = {card.title: card.href for card in sections["Reports"].cards}
+        self.assertEqual(reports["Sales register"], reverse("accounts_register") + "?type=sales")
+        self.assertEqual(reports["GST sales"], reverse("accounts_sales_gst"))
+        home = (Path(settings.BASE_DIR) / "templates/includes/section_hub.html").read_text(encoding="utf-8")
+        self.assertIn("settings-hub-card", home)
+
+    def test_accounts_home_rejects_a_user_without_accounts_access(self):
+        from django.core.exceptions import PermissionDenied
+        from django.test import RequestFactory
+
+        from accounts.views import accounts_home
+
+        User = get_user_model()
+        user = User.objects.create_user(email="accounts-none@example.com", password="pass12345")
+        request = RequestFactory().get("/accounts/")
+        request.user = user
+        with self.assertRaises(PermissionDenied):
+            accounts_home(request)
+
+    def test_working_pages_keep_their_own_screens(self):
+        from pathlib import Path
+
+        from django.conf import settings
+
+        base = Path(settings.BASE_DIR) / "templates" / "accounts"
+        names = [
+            "voucher_list.html",
+            "voucher_detail.html",
+            "voucher_form.html",
+            "unbilled_tasks.html",
+            "report_trial_balance.html",
+            "report_pnl.html",
+            "report_balance_sheet.html",
+            "report_ledger.html",
+            "report_register.html",
+            "report_sales_gst.html",
+            "report_billwise_outstanding.html",
+        ]
+        for name in names:
+            text = (base / name).read_text(encoding="utf-8")
+            self.assertNotIn("accounts/_section_tabs.html", text, name)
+        nav = (Path(settings.BASE_DIR) / "templates/includes/app_sidebar_accounts_nav.html").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn('href="{% url \'accounts_home\' %}"', nav)
+

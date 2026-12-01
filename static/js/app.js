@@ -121,6 +121,9 @@
 
     root.querySelectorAll(".nav-accordion-toggle").forEach(function (btn) {
       btn.addEventListener("click", function () {
+        if (btn.tagName === "A" && btn.getAttribute("href")) {
+          return;
+        }
         var item = btn.closest(".nav-accordion-item");
         var panel = item && item.querySelector(".nav-accordion-panel");
         if (!item || !panel) return;

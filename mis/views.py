@@ -891,3 +891,15 @@ def expenses_import(request):
 
     return render(request, "mis/import.html", {"mode": "expenses"})
 
+
+@login_required
+def mis_home(request):
+    from core.section_hub import mis_sections, render_section_hub
+
+    return render_section_hub(
+        request,
+        title="MIS",
+        intro="Open fees, tenders, receipts, and client expenses. Each card opens the same screen as before.",
+        sections=mis_sections(request.user),
+    )
+

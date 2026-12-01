@@ -1796,3 +1796,17 @@ def notification_mark_read(request, pk: int):
     if n.link:
         return redirect(n.link)
     return redirect("notification_list")
+
+
+@login_required
+def tasks_home(request):
+    from core.section_hub import render_section_hub, tasks_sections
+
+    if not task_module_enabled():
+        raise Http404
+    return render_section_hub(
+        request,
+        title="Tasks",
+        intro="Open your tasks, queues, and task reports. Each card opens the same screen as before.",
+        sections=tasks_sections(request.user),
+    )

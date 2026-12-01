@@ -198,22 +198,14 @@ CLIENT_MASTER_CSV_COLUMNS = [
 
 @login_required
 def report_index(request):
-    """
-    /reports/ — users who can open Client Master go straight there; others with only
-    access_reports_menu see this overview (placeholders for Client Master / Employee Report).
-    """
-    u = request.user
-    if u.is_superuser or u.has_perm("reports.view_client_master_report") or u.has_perm(
-        "reports.export_client_master_report"
-    ):
-        return redirect("reports_client_master")
-    if u.is_superuser or u.has_perm("reports.view_director_mapping_report"):
-        return redirect("reports_director_mapping")
-    if u.is_superuser or u.has_perm("reports.view_dir3kyc_report"):
-        return redirect("reports_dir3kyc")
-    if u.has_perm("reports.access_reports_menu"):
-        return render(request, "reports/index.html")
-    raise PermissionDenied
+    from core.section_hub import render_section_hub, reports_sections
+
+    return render_section_hub(
+        request,
+        title="Reports",
+        intro="Open the office reports. Each card opens the same screen as before.",
+        sections=reports_sections(request.user),
+    )
 
 
 @require_perm("reports.view_client_master_report")
