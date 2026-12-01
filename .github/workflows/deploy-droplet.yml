@@ -1,0 +1,35 @@
+name: Deploy to droplet
+
+# A push to main updates the live office app. Database migrations stay manual.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pull and restart the office app
+        env:
+          DROPLET_HOST: ${{ secrets.DROPLET_HOST }}
+          DROPLET_USER: ${{ secrets.DROPLET_USER }}
+          DROPLET_SSH_KEY: ${{ secrets.DROPLET_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${DROPLET_HOST}" ] || [ -z "${DROPLET_USER}" ] || [ -z "${DROPLET_SSH_KEY}" ]; then
+            echo "Add GitHub Actions secrets DROPLET_HOST, DROPLET_USER, and DROPLET_SSH_KEY."
+            exit 1
+          fi
+          mkdir -p ~/.ssh
+          printf '%s\n' "${DROPLET_SSH_KEY}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H "${DROPLET_HOST}" >> ~/.ssh/known_hosts
+          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes "${DROPLET_USER}@${DROPLET_HOST}" bash -s << 'EOF'
+          set -euo pipefail
+          cd /opt/office/app
+          git pull --ff-only origin main
+          /opt/office/venv/bin/python manage.py collectstatic --noinput
+          systemctl restart office
+          systemctl is-active office
+          EOF
