@@ -3282,7 +3282,7 @@ def _bs_fmt_amount(value) -> tuple[Decimal | None, str]:
     return amount, f"{amount:,.2f}"
 
 
-def _bs_line(kind: str, name: str, *, inner=None, outer=None, indent=0, account_id=None) -> dict:
+def _bs_line(kind: str, name: str, *, inner=None, outer=None, indent=0, account_id=None, group_id=None) -> dict:
     inner_amt, inner_disp = _bs_fmt_amount(inner)
     outer_amt, outer_disp = _bs_fmt_amount(outer)
     return {
@@ -3294,6 +3294,7 @@ def _bs_line(kind: str, name: str, *, inner=None, outer=None, indent=0, account_
         "outer_display": outer_disp,
         "indent": indent,
         "account_id": account_id,
+        "group_id": group_id,
     }
 
 
@@ -3332,7 +3333,13 @@ def _bs_parent_of(account: Account) -> AccountGroup | None:
     return None
 
 
-def _bs_build_side(items: list[dict], *, asset: bool) -> tuple[list[dict], Decimal]:
+def _bs_build_side(
+    items: list[dict],
+    *,
+    asset: bool,
+    expand_ledgers: bool = False,
+    expand_group_id: int | None = None,
+) -> tuple[list[dict], Decimal]:
     parents: dict = {}
     for item in items:
         parent = item["parent"]
@@ -3367,6 +3374,8 @@ def _bs_build_side(items: list[dict], *, asset: bool) -> tuple[list[dict], Decim
             ),
         ):
             kind = "balancing" if ledger["name"].lower() in ("net profit", "net loss") else "ledger"
+            if kind == "ledger" and not expand_ledgers:
+                continue
             lines.append(
                 _bs_line(
                     kind,
@@ -3382,7 +3391,17 @@ def _bs_build_side(items: list[dict], *, asset: bool) -> tuple[list[dict], Decim
             group_total = money(sum((row["amount"] for row in ledgers), Decimal("0.00")))
             if not group_total:
                 continue
-            lines.append(_bs_line("subheader", account_group.name, outer=group_total, indent=1))
+            lines.append(
+                _bs_line(
+                    "subheader",
+                    account_group.name,
+                    outer=group_total,
+                    indent=1,
+                    group_id=account_group.pk,
+                )
+            )
+            if not expand_ledgers and expand_group_id != account_group.pk:
+                continue
             for ledger in ledgers:
                 lines.append(
                     _bs_line(
@@ -3397,7 +3416,7 @@ def _bs_build_side(items: list[dict], *, asset: bool) -> tuple[list[dict], Decim
     return lines, money(grand)
 
 
-def balance_sheet(*, date_to=None):
+def balance_sheet(*, date_to=None, expand_ledgers: bool = False, expand_group_id: int | None = None):
     accounts = Account.objects.filter(is_active=True).select_related(
         "group",
         "group__parent",
@@ -3461,8 +3480,18 @@ def balance_sheet(*, date_to=None):
             }
         )
 
-    asset_lines, assets_total = _bs_build_side(asset_items, asset=True)
-    liab_lines, liab_total = _bs_build_side(liability_items, asset=False)
+    asset_lines, assets_total = _bs_build_side(
+        asset_items,
+        asset=True,
+        expand_ledgers=expand_ledgers,
+        expand_group_id=expand_group_id,
+    )
+    liab_lines, liab_total = _bs_build_side(
+        liability_items,
+        asset=False,
+        expand_ledgers=expand_ledgers,
+        expand_group_id=expand_group_id,
+    )
     if net > 0 and capital_parent is None:
         liab_lines.insert(0, _bs_line("balancing", "Net Profit", outer=net, indent=0))
         liab_total += net

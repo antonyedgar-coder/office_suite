@@ -2150,7 +2150,16 @@ def report_balance_sheet(request):
     date_to = initial["date_to"]
     if request.GET and form.is_valid():
         date_to = form.cleaned_data.get("date_to") or date_to
-    data = balance_sheet(date_to=date_to)
+    expand_ledgers = (request.GET.get("expand") or "").strip() == "ledger"
+    expand_group_id = None
+    raw_group = (request.GET.get("group") or "").strip()
+    if raw_group.isdigit() and not expand_ledgers:
+        expand_group_id = int(raw_group)
+    data = balance_sheet(
+        date_to=date_to,
+        expand_ledgers=expand_ledgers,
+        expand_group_id=expand_group_id,
+    )
     settings = get_site_settings()
     company_name = (settings.company_name or "").strip()
     company_address = (settings.address or "").strip()
@@ -2168,7 +2177,12 @@ def report_balance_sheet(request):
             company_name=company_name,
             company_address=company_address,
         )
-    query = urlencode({"date_to": date_to.isoformat()})
+    query_params = {"date_to": date_to.isoformat()}
+    if expand_ledgers:
+        query_params["expand"] = "ledger"
+    elif expand_group_id:
+        query_params["group"] = str(expand_group_id)
+    query = urlencode(query_params)
     return render(
         request,
         "accounts/report_balance_sheet.html",
@@ -2183,6 +2197,8 @@ def report_balance_sheet(request):
             "ledger_url": reverse("accounts_ledger"),
             "date_from": financial_year_start(date_to),
             "date_to": date_to,
+            "expand_ledgers": expand_ledgers,
+            "expanded_group_id": expand_group_id,
         },
     )
 

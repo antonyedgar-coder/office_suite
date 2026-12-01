@@ -1,0 +1,8 @@
+{% if line.group_id %}
+  <a
+    class="bs-group-toggle"
+    href="?date_to={{ date_to|date:'Y-m-d' }}{% if line.group_id != expanded_group_id %}&amp;group={{ line.group_id }}{% endif %}"
+  >{{ line.name }}</a>
+{% else %}
+  {% include "accounts/_report_ledger_name.html" with line=line col=col %}
+{% endif %}

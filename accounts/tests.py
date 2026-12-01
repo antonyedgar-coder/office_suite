@@ -3166,7 +3166,7 @@ class BalanceSheetFormatTests(TestCase):
         )
 
     def test_liabilities_left_assets_right_with_group_order(self):
-        data = balance_sheet(date_to=date(2026, 10, 16))
+        data = balance_sheet(date_to=date(2026, 10, 16), expand_ledgers=True)
         left = [row["left"]["name"] for row in data["statement_rows"] if row["left"]["name"]]
         right = [row["right"]["name"] for row in data["statement_rows"] if row["right"]["name"]]
         self.assertLess(right.index("Fixed Assets"), right.index("Non Current Assets"))
@@ -3200,6 +3200,36 @@ class BalanceSheetFormatTests(TestCase):
         self.assertEqual(totals["left"]["name"], "Total")
         self.assertEqual(totals["left"]["outer"], totals["right"]["outer"])
         self.assertEqual(totals["left"]["outer"], Decimal("9500.00"))
+
+    def test_balance_sheet_stops_at_account_group_until_ledgers_are_opened(self):
+        collapsed = balance_sheet(date_to=date(2026, 10, 16))
+        names = [
+            row[side]["name"]
+            for row in collapsed["statement_rows"]
+            for side in ("left", "right")
+            if row[side]["name"]
+        ]
+        self.assertIn("Bank Accounts", names)
+        self.assertIn("Sundry Creditors", names)
+        self.assertIn("Fixed Assets", names)
+        self.assertNotIn("HDFC Bank BS", names)
+        self.assertNotIn("Vendor A", names)
+        self.assertNotIn("Furniture", names)
+        self.assertNotIn("Till cash BS", names)
+        self.assertEqual(collapsed["statement_rows"][-1]["left"]["outer"], Decimal("9500.00"))
+        bank = AccountGroup.objects.get(name="Bank Accounts")
+        opened = balance_sheet(date_to=date(2026, 10, 16), expand_group_id=bank.pk)
+        opened_names = [
+            row[side]["name"]
+            for row in opened["statement_rows"]
+            for side in ("left", "right")
+            if row[side]["name"]
+        ]
+        self.assertIn("HDFC Bank BS", opened_names)
+        self.assertNotIn("Vendor A", opened_names)
+        self.assertNotIn("Furniture", opened_names)
+        bank_row = next(row for row in opened["statement_rows"] if row["right"]["name"] == "Bank Accounts")
+        self.assertEqual(bank_row["right"]["group_id"], bank.pk)
 
     def test_excel_and_pdf_export(self):
         from io import BytesIO

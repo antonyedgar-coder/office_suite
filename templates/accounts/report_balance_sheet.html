@@ -66,6 +66,14 @@
       background: #cfe2ff;
       outline: 1px solid #0d6efd;
     }
+    .bs-group-toggle {
+      color: inherit;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .bs-group-toggle:hover {
+      text-decoration: underline;
+    }
     @media print {
       .no-print, .sidebar, .topbar, aside, .offcanvas, .btn { display: none !important; }
       .app-shell, .content { display: block !important; width: 100% !important; padding: 0 !important; }
@@ -80,7 +88,19 @@
       {{ form.date_to }}
     </div>
     <div class="col-auto">
-      <button type="submit" class="btn btn-sm btn-outline-secondary">Show</button>
+      <div class="dropdown">
+        <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+          Show
+        </button>
+        <ul class="dropdown-menu">
+          <li>
+            <button class="dropdown-item{% if expand_ledgers %} active{% endif %}" type="submit" name="expand" value="ledger">Expand Ledger Level</button>
+          </li>
+          <li>
+            <button class="dropdown-item{% if not expand_ledgers %} active{% endif %}" type="submit" name="expand" value="group">Group Level</button>
+          </li>
+        </ul>
+      </div>
     </div>
     <div class="col-auto">
       <div class="dropdown">
@@ -121,10 +141,10 @@
         <tbody>
           {% for row in data.statement_rows %}
             <tr class="pnl-{{ row.left.kind }}{% if row.left.kind == 'total' %} pnl-final-total{% endif %}">
-              <td class="pnl-name bs-indent-{{ row.left.indent|default:0 }} {% if row.left.kind == 'header' or row.left.kind == 'subheader' or row.left.kind == 'balancing' or row.left.kind == 'total' %}fw-bold{% endif %}">{% include "accounts/_report_ledger_name.html" with line=row.left col=0 %}</td>
+              <td class="pnl-name bs-indent-{{ row.left.indent|default:0 }} {% if row.left.kind == 'header' or row.left.kind == 'subheader' or row.left.kind == 'balancing' or row.left.kind == 'total' %}fw-bold{% endif %}">{% include "accounts/_bs_line_name.html" with line=row.left col=0 %}</td>
               <td class="pnl-amt text-end mono">{{ row.left.inner_display }}</td>
               <td class="pnl-amt text-end mono">{{ row.left.outer_display }}</td>
-              <td class="pnl-name pnl-split bs-indent-{{ row.right.indent|default:0 }} {% if row.right.kind == 'header' or row.right.kind == 'subheader' or row.right.kind == 'balancing' or row.right.kind == 'total' %}fw-bold{% endif %}">{% include "accounts/_report_ledger_name.html" with line=row.right col=1 %}</td>
+              <td class="pnl-name pnl-split bs-indent-{{ row.right.indent|default:0 }} {% if row.right.kind == 'header' or row.right.kind == 'subheader' or row.right.kind == 'balancing' or row.right.kind == 'total' %}fw-bold{% endif %}">{% include "accounts/_bs_line_name.html" with line=row.right col=1 %}</td>
               <td class="pnl-amt text-end mono">{{ row.right.inner_display }}</td>
               <td class="pnl-amt text-end mono">{{ row.right.outer_display }}</td>
             </tr>
