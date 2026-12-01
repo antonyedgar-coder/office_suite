@@ -1237,7 +1237,7 @@ def accounts_home_sections(user):
             SettingsCard(
                 title=title,
                 description=description,
-                url_name="accounts_voucher_list",
+                url_name="accounts_voucher_create",
                 icon=icon,
                 icon_bg=icon_bg,
                 url_query=f"type={key}",
@@ -1363,7 +1363,7 @@ def accounts_home(request):
     return render_section_hub(
         request,
         title="Accounts",
-        intro="Open vouchers, statements, and reports. Each card opens the same screen as before.",
+        intro="Open a new voucher, or a statement or report.",
         sections=accounts_home_sections(request.user),
     )
 

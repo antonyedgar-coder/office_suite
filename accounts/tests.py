@@ -4317,7 +4317,8 @@ class AccountsHomeTests(TestCase):
         sections = {section.title: section for section in accounts_home_sections(admin)}
         self.assertEqual(list(sections), ["Vouchers", "Statements", "Reports"])
         vouchers = {card.title: card.href for card in sections["Vouchers"].cards}
-        self.assertEqual(vouchers["Sales"], reverse("accounts_voucher_list") + "?type=sales")
+        self.assertEqual(vouchers["Sales"], reverse("accounts_voucher_create") + "?type=sales")
+        self.assertEqual(vouchers["Receipt"], reverse("accounts_voucher_create") + "?type=receipt")
         self.assertEqual(vouchers["Bill not raised"], reverse("accounts_unbilled_tasks"))
         statements = {card.title for card in sections["Statements"].cards}
         self.assertEqual(statements, {"Trial Balance", "Profit and Loss", "Balance Sheet", "Ledger"})
